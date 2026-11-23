@@ -220,7 +220,13 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Private data
-/data/
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/atlanta_reference/
+/data/raw/atlanta_reference/*
+!/data/raw/atlanta_reference/atlanta_intersection_arms.csv
+!/data/raw/atlanta_reference/atlanta_osm_basemap.png
 
 # Large simulation outputs
 /results/raw/
