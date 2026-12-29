@@ -13,7 +13,13 @@ dependencies:
   - scikit-learn
   - jupyterlab
   - ipykernel
+  # Share Conda's OpenMP runtime with NumPy/scikit-learn on macOS.
+  - pytorch>=2.8,<3
   - pip
   - pip:
       - traci
       - sumolib
+      - stable-baselines3>=2.3,<3
+      # Match the installed SUMO engine; sumo-data supplies its shared libraries.
+      - libsumo==1.28.0
+      - sumo-data==1.28.0

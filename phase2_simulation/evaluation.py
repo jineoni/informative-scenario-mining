@@ -46,7 +46,6 @@ def evaluate_trips(directory, vehicles):
         period: {
             'scheduled_vehicles': scheduled,
             'completed_vehicles': completed,
-            'completion_rate': completed / scheduled if scheduled else None,
             'average_delay_s': delay / completed if completed else None,
             'average_travel_time_s': travel / completed if completed else None,
         }

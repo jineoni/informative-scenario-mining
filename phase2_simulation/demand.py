@@ -117,7 +117,7 @@ def summarize_schedule(details):
     gaps = sum(row['headways'] for row in details)
     summary = {
         'scheduled_vehicles': total,
-        'scheduled_Q': (by_period[PEAK] + by_period[OFF_PEAK]) / 13,
+        'scheduled_Q': total / 24,
         'scheduled_D': (2 * ns - total) / total if total else None,
         'scheduled_P': scheduled_peak / scheduled_off if scheduled_off else None,
         'scheduled_B': sum(row['short_headways'] for row in details) / gaps if gaps else None,

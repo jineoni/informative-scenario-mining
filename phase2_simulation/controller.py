@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 from .network import ARMS, ROAD_NAMES
 
-CONTROLLERS = ('fixed', 'actuated')
+CONTROLLERS = ('fixed', 'actuated', 'rl')
 
 
 def write_controller(network_path, config, controller):
@@ -31,7 +31,7 @@ def write_controller(network_path, config, controller):
     position = list(root).index(existing)
     root.remove(existing)
     program = ET.Element('tlLogic', id='center', programID='0', offset='0',
-                         type='static' if controller == 'fixed' else 'actuated')
+                         type='actuated' if controller == 'actuated' else 'static')
     if controller == 'actuated':
         for parameter in ('max-gap', 'detector-gap'):
             key = parameter.replace('-', '_') + '_s'

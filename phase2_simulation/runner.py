@@ -9,10 +9,8 @@ from .config import DAY_SECONDS
 from .network import ROAD_NAMES
 
 
-def run_sumo(network_path, demand_path, config, output_dir, sumo='sumo'):
-    executable = shutil.which(str(sumo))
-    if executable is None:
-        raise FileNotFoundError('Set SUMO to the installed SUMO executable.')
+def write_run_config(network_path, demand_path, config, output_dir, *, record=True):
+    """Share the same timing, seed and outputs between batch and TraCI runs."""
     directory = Path(output_dir).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     edges = directory / 'inbound_edges.txt'
@@ -27,12 +25,23 @@ def run_sumo(network_path, demand_path, config, output_dir, sumo='sumo'):
                    'tripinfo-output.write-undeparted': 'true', 'fcd-output': 'fcd.xml.gz',
                    'fcd-output.filter-edges.input-file': edges.name, 'fcd-output.attributes': 'id,lane,pos,speed'},
     }.items():
+        if section == 'output' and not record:
+            continue
         group = ET.SubElement(root, section)
         for key, value in options.items():
             ET.SubElement(group, key, value=str(value))
     ET.indent(root)
     path = directory / 'run.sumocfg'
     ET.ElementTree(root).write(path, encoding='utf-8', xml_declaration=True)
+    return path
+
+
+def run_sumo(network_path, demand_path, config, output_dir, sumo='sumo'):
+    executable = shutil.which(str(sumo))
+    if executable is None:
+        raise FileNotFoundError('Set SUMO to the installed SUMO executable.')
+    path = write_run_config(network_path, demand_path, config, output_dir)
+    directory = path.parent
     with (directory / 'sumo.log').open('w') as log:
         result = subprocess.run([executable, '-c', path.name, '--no-step-log', 'true'],
                                 cwd=directory, stdout=log, stderr=subprocess.STDOUT)

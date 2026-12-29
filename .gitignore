@@ -243,3 +243,6 @@ __marimo__/
 
 # Regenerable Phase 2 SUMO experiment artifacts
 /results/phase2_simulation/
+
+# Regenerable Phase 3 SUMO experiment artifacts
+/results/phase3_simulation/

@@ -50,6 +50,18 @@ def load_config(path=DEFAULT_CONFIG):
         raise ValueError('Short gap exceeds the short-headway threshold.')
     if not config['min_green_s'] <= config['fixed_green_s'] <= config['max_green_s']:
         raise ValueError('Use min green <= fixed green <= max green.')
+    rl = config['rl']
+    durations = rl['green_durations_s']
+    if durations != list(range(config['min_green_s'], config['max_green_s'] + 1, 5)):
+        raise ValueError('RL green durations must cover min to max green in 5 s increments.')
+    for key in ('train_scenarios', 'validation_scenarios', 'split_seed', 'total_timesteps',
+                'checkpoint_timesteps', 'n_steps', 'batch_size', 'n_epochs'):
+        if type(rl[key]) is not int or rl[key] <= 0:
+            raise ValueError(f'rl.{key} must be a positive integer.')
+    if not isfinite(rl['learning_rate']) or rl['learning_rate'] <= 0:
+        raise ValueError('RL learning rate must be positive.')
+    if rl['batch_size'] > rl['n_steps'] or rl['n_steps'] % rl['batch_size']:
+        raise ValueError('RL batch size must divide n_steps.')
     return config
 
 
@@ -63,9 +75,11 @@ def scenario_grid(config):
 
 
 def hourly_rates(config, scenario):
-    off_peak = 13 * scenario['Q'] / (8 * scenario['P'] + 5)
+    # Q is the full-day mean; retain the existing night/daytime multiplier.
+    daytime = 24 * scenario['Q'] / (13 + 11 * config['night_to_daytime'])
+    off_peak = 13 * daytime / (8 * scenario['P'] + 5)
     return {
         PEAK: off_peak * scenario['P'],
         OFF_PEAK: off_peak,
-        NIGHT: config['night_to_daytime'] * scenario['Q'],
+        NIGHT: config['night_to_daytime'] * daytime,
     }
