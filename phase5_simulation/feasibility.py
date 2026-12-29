@@ -2,7 +2,7 @@
 
 from math import isclose
 
-from .scenario_generation import OBSERVED_RANGES
+from .lhs_scenario_generation import OBSERVED_RANGES
 from .sumo_pipeline.demand import build_schedule
 
 

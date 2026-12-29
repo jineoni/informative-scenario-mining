@@ -1,4 +1,4 @@
-"""Generate Phase 5 Approach A scenarios from observed percentile ranges."""
+"""Generate Phase 5 scenarios from observed percentile ranges."""
 
 from math import nextafter
 from random import Random
